@@ -54,8 +54,10 @@ struct ChristmasTreeLayout: Equatable {
     }
 
     func reach(at fraction: CGFloat) -> CGFloat {
-        let widest = Self.tiers.filter { fraction >= $0.top && fraction <= $0.bottom }.map { tier in
-            tier.topWidth + (tier.bottomWidth - tier.topWidth) * (fraction - tier.top) / (tier.bottom - tier.top)
+        let widest = Self.tiers.filter { fraction >= $0.top && fraction <= $0.bottom }.map { tier -> CGFloat in
+            let down = (fraction - tier.top) / (tier.bottom - tier.top)
+            let step = (1.24 - (1.5376 - 0.96 * down).squareRoot()) / 0.48
+            return tier.topWidth + (tier.bottomWidth - tier.topWidth) * (0.84 * step + 0.16 * step * step)
         }.max() ?? 0
         return widest * halfWidth
     }
@@ -87,8 +89,9 @@ struct ChristmasTree {
         var top: CGFloat = 0
     }
 
-    static let garlands: [(fraction: CGFloat, bulbs: Int)] = [(0.94, 11), (0.76, 9), (0.55, 7), (0.36, 5), (0.2, 3)]
-    static let rows: [(fraction: CGFloat, ornaments: Int)] = [(0.87, 7), (0.68, 6), (0.48, 5), (0.3, 3), (0.14, 1)]
+    static let garlands: [(fraction: CGFloat, bulbs: Int)] = [(0.94, 11), (0.76, 9), (0.55, 7), (0.34, 5), (0.2, 3)]
+    static let rows: [(fraction: CGFloat, ornaments: Int)] = [(0.87, 7), (0.68, 6), (0.48, 5), (0.28, 3), (0.14, 1)]
+    static let garlandSag: CGFloat = 0.035
     static let presents = 3
     static let hangDuration: TimeInterval = 0.7
     static let starDuration: TimeInterval = 1.5
@@ -157,10 +160,11 @@ struct ChristmasTree {
     }
 
     static func garlandPoint(_ index: Int, across: CGFloat, layout: ChristmasTreeLayout) -> CGPoint {
-        let fraction = garlands[index].fraction
-        let reach = layout.reach(at: fraction) * 0.94
-        let sag = layout.treeHeight * 0.035 * (1 - across * across)
-        return CGPoint(x: layout.treeTop.x + across * reach, y: layout.treeTop.y + fraction * layout.treeHeight - layout.treeHeight * 0.035 + sag)
+        let end = garlands[index].fraction - garlandSag
+        return CGPoint(
+            x: layout.treeTop.x + across * layout.reach(at: end) * 0.93,
+            y: layout.treeTop.y + (end + garlandSag * (1 - across * across)) * layout.treeHeight,
+        )
     }
 
     static func caption(scene: ChristmasTreeScene, started: Bool) -> String {

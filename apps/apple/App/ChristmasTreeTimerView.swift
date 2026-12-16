@@ -49,7 +49,7 @@ struct ChristmasTreeTimerView: View {
                     size: geometry.size,
                     goalSeconds: snapshot.goalSeconds,
                     stage: layout.stage,
-                    top: layout.fold == nil ? layout.safeArea.top + 190 : layout.stage.minY + 24,
+                    top: layout.fold == nil ? layout.safeArea.top + 190 : max(layout.stage.minY, layout.safeArea.top + TimerLayout.controlsHeight) + 24,
                 )
                 let tree = tree(for: key)
 
