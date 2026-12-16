@@ -48,6 +48,8 @@ struct MrSmilesTimerView: View {
     var body: some View {
         GeometryReader { safeGeometry in
             GeometryReader { geometry in
+                let layout = TimerLayout(safe: safeGeometry, full: geometry)
+                let home = CGPoint(x: layout.stage.midX, y: layout.stage.midY)
                 let diameter = min(108, geometry.size.width * 0.26, geometry.size.height * 0.22)
                 let cornerRadius = screenCornerRadius.flatMap { $0 > 0 ? $0 : nil } ?? MrSmilesScreenGeometry.cornerRadius(
                     safeAreaTop: safeGeometry.safeAreaInsets.top,
@@ -58,8 +60,7 @@ struct MrSmilesTimerView: View {
                     minimumInterval: 1.0 / 60,
                     paused: snapshot.status != .running || scenePhase != .active || reduceMotion,
                 )) { context in
-                    let frame = frame(at: context.date, size: geometry.size, diameter: diameter, cornerRadius: cornerRadius)
-                    let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
+                    let frame = frame(at: context.date, size: geometry.size, home: home, diameter: diameter, cornerRadius: cornerRadius)
 
                     ZStack(alignment: .bottomTrailing) {
                         MrSmilesPalette.background
@@ -68,7 +69,7 @@ struct MrSmilesTimerView: View {
                             .font(.custom("ChalkboardSE-Regular", size: 25, relativeTo: .body))
                             .monospacedDigit()
                             .foregroundStyle(MrSmilesPalette.clock)
-                            .padding(.trailing, max(30, safeGeometry.safeAreaInsets.trailing + 24))
+                            .padding(.trailing, max(30, layout.cornerInset))
                             .padding(.bottom, max(26, safeGeometry.safeAreaInsets.bottom + 15))
                             .accessibilityLabel("\(accessibilityStatus). \(snapshot.clockText) remaining. \(snapshot.goalSeconds / 60) minute focus. \(snapshot.restSeconds / 60) minute rest.")
 
@@ -82,15 +83,15 @@ struct MrSmilesTimerView: View {
                         .frame(width: diameter, height: diameter)
                         .contentShape(Circle())
                         .rotationEffect(.radians(reduceMotion ? 0 : frame.motion?.rotation ?? 0))
-                        .gesture(flickGesture(size: geometry.size, diameter: diameter, cornerRadius: cornerRadius))
-                        .position(reduceMotion ? center : frame.motion?.position ?? center)
+                        .gesture(flickGesture(size: geometry.size, home: home, diameter: diameter, cornerRadius: cornerRadius))
+                        .position(reduceMotion ? home : frame.motion?.position ?? home)
                         .accessibilityHidden(true)
                         .allowsHitTesting(snapshot.status == .running && scenePhase == .active && !reduceMotion)
                         .id(snapshot.runID)
                     }
                     .coordinateSpace(name: "mr-smiles-screen")
                     .onChange(of: context.date, initial: true) { _, date in
-                        animation = self.frame(at: date, size: geometry.size, diameter: diameter, cornerRadius: cornerRadius)
+                        animation = self.frame(at: date, size: geometry.size, home: home, diameter: diameter, cornerRadius: cornerRadius)
                     }
                 }
                 .background {
@@ -109,7 +110,7 @@ struct MrSmilesTimerView: View {
         }
     }
 
-    private func flickGesture(size: CGSize, diameter: CGFloat, cornerRadius: CGFloat) -> some Gesture {
+    private func flickGesture(size: CGSize, home: CGPoint, diameter: CGFloat, cornerRadius: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .named("mr-smiles-screen"))
             .updating($isTouching) { _, touching, _ in
                 touching = true
@@ -117,7 +118,7 @@ struct MrSmilesTimerView: View {
             .onChanged { gesture in
                 guard snapshot.status == .running, scenePhase == .active, !reduceMotion else { return }
                 let date = Date.now
-                var frame = frame(at: date, size: size, diameter: diameter, cornerRadius: cornerRadius)
+                var frame = frame(at: date, size: size, home: home, diameter: diameter, cornerRadius: cornerRadius)
                 if heldRunID == nil {
                     guard let motion = frame.motion, frame.stop(snapshot: snapshot, at: date) else { return }
                     heldRunID = snapshot.runID
@@ -149,7 +150,7 @@ struct MrSmilesTimerView: View {
                 }
                 guard snapshot.status == .running, scenePhase == .active, !reduceMotion else { return }
                 let date = Date.now
-                var frame = frame(at: date, size: size, diameter: diameter, cornerRadius: cornerRadius)
+                var frame = frame(at: date, size: size, home: home, diameter: diameter, cornerRadius: cornerRadius)
                 let flicked = frame.flick(
                     velocity: CGVector(dx: gesture.velocity.width, dy: gesture.velocity.height),
                     snapshot: snapshot,
@@ -164,7 +165,7 @@ struct MrSmilesTimerView: View {
             }
     }
 
-    private func frame(at date: Date, size: CGSize, diameter: CGFloat, cornerRadius: CGFloat) -> MrSmilesAnimation {
+    private func frame(at date: Date, size: CGSize, home: CGPoint, diameter: CGFloat, cornerRadius: CGFloat) -> MrSmilesAnimation {
         var frame = animation
         frame.update(
             snapshot: snapshot,
@@ -172,6 +173,7 @@ struct MrSmilesTimerView: View {
             size: size,
             faceRadius: diameter / 2,
             screenCornerRadius: cornerRadius,
+            home: home,
         )
         return frame
     }

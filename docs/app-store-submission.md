@@ -4,7 +4,9 @@ Little While is an iPhone-only app for iOS 18 or later. Prepare a release with t
 
 ## Release assets
 
-`config.json` contains the description, keywords, screenshots, App Review contact, and review instructions. The iPhone 6.9-inch screenshot set uses `APP_IPHONE_67`; the iPhone 6.3-inch set uses `APP_IPHONE_61`, the API display group for those devices. Both sets show the same four screens: the 6.9-inch images are 1320x2868 JPEG captures, and the 6.3-inch images are those captures resized to 1206x2622. Every configured display type must stay listed, because publishing replaces screenshots only in the sets named in `config.json`.
+`config.json` contains the description, keywords, screenshots, App Review contact, and review instructions. The iPhone 6.9-inch screenshot set uses `APP_IPHONE_67`; the iPhone 6.3-inch set uses `APP_IPHONE_61`, the API display group for those devices. Every set shows the same four screens: the 6.9-inch images are 1320x2868 JPEG captures, and the 6.3-inch images are those captures resized to 1206x2622. Every configured display type must stay listed, because publishing replaces screenshots only in the sets named in `config.json`.
+
+The iPhone Duo set uses `APP_IPHONE_DUO`, one set of at most 10 images that holds both displays: the same four screens at 1398x2034 for the outer display and 2007x2853 for the inner display held upright. These are unscaled `xcrun simctl io` captures from the iPhone Duo simulator, saved as JPEG. Apple lists the sizes in its [screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) and requires them for apps built with the iOS 27.1 SDK or later starting April 2027. As of December 2026 its API reference does not list `APP_IPHONE_DUO`, but other publishing tools report that the live API accepts it.
 
 The app includes `PrivacyInfo.xcprivacy` declaring no tracking or collected data and the `CA92.1` reason for accessing its own UserDefaults. Settings links to the public privacy policy.
 

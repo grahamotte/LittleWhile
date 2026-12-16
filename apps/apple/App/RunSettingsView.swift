@@ -11,11 +11,10 @@ struct RunSettingsView: View {
     @State private var loops: Bool
     @State private var didPositionSelectors = false
 
-    private let themePreviewSide: CGFloat = 160
-
+    let compact: Bool
     let onStart: (Int, Int, Bool, String) -> Void
 
-    init(currentRun: FocusRun, onStart: @escaping (Int, Int, Bool, String) -> Void) {
+    init(currentRun: FocusRun, compact: Bool = false, onStart: @escaping (Int, Int, Bool, String) -> Void) {
         _selectedTheme = State(initialValue: TimerThemes.resolve(currentRun.theme).id)
         _visibleTheme = State(initialValue: nil)
         _selectedMinute = State(initialValue: min(120, max(1, currentRun.goalSeconds / 60)))
@@ -23,6 +22,7 @@ struct RunSettingsView: View {
         _selectedRestMinute = State(initialValue: min(120, max(0, currentRun.restSeconds / 60)))
         _visibleRestMinute = State(initialValue: nil)
         _loops = State(initialValue: currentRun.loops)
+        self.compact = compact
         self.onStart = onStart
     }
 
@@ -31,9 +31,12 @@ struct RunSettingsView: View {
             header
 
             ViewThatFits(in: .vertical) {
-                settings
+                settings(compact: false)
+                if compact {
+                    settings(compact: true)
+                }
                 ScrollView {
-                    settings
+                    settings(compact: compact)
                 }
                 .scrollIndicators(.hidden)
             }
@@ -64,9 +67,9 @@ struct RunSettingsView: View {
         }
     }
 
-    private var settings: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            themeSelector
+    private func settings(compact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: compact ? 10 : 24) {
+            themeSelector(previewSide: compact ? 88 : 160)
             minuteSelector(
                 title: "Focus",
                 selected: $selectedMinute,
@@ -94,8 +97,8 @@ struct RunSettingsView: View {
             }
             .padding(.horizontal, 28)
         }
-        .padding(.top, 8)
-        .padding(.bottom, 16)
+        .padding(.top, compact ? 0 : 8)
+        .padding(.bottom, compact ? 8 : 16)
     }
 
     private var header: some View {
@@ -114,7 +117,7 @@ struct RunSettingsView: View {
         .padding(.bottom, 8)
     }
 
-    private var themeSelector: some View {
+    private func themeSelector(previewSide: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Theme")
                 .font(.headline)
@@ -131,8 +134,8 @@ struct RunSettingsView: View {
                                 VStack(spacing: 8) {
                                     theme.preview
                                         .frame(width: 176, height: 176)
-                                        .scaleEffect(themePreviewSide / 176)
-                                        .frame(width: themePreviewSide, height: themePreviewSide)
+                                        .scaleEffect(previewSide / 176)
+                                        .frame(width: previewSide, height: previewSide)
                                         .clipShape(RoundedRectangle(cornerRadius: 20))
                                         .padding(4)
                                         .overlay {
@@ -166,7 +169,7 @@ struct RunSettingsView: View {
                     }
                     .scrollTargetLayout()
                 }
-                .contentMargins(.horizontal, max(24, (geometry.size.width - themePreviewSide - 8) / 2), for: .scrollContent)
+                .contentMargins(.horizontal, max(24, (geometry.size.width - previewSide - 8) / 2), for: .scrollContent)
                 .scrollIndicators(.hidden)
                 .scrollTargetBehavior(.viewAligned)
                 .scrollPosition(id: $visibleTheme, anchor: .center)
@@ -183,7 +186,7 @@ struct RunSettingsView: View {
                     )
                 }
             }
-            .frame(height: themePreviewSide + 34)
+            .frame(height: previewSide + 34)
         }
     }
 

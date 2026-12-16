@@ -89,6 +89,38 @@
             {
               "displayType": "APP_IPHONE_61",
               "path": "assets/screenshots/iphone-history.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-outer-settings.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-outer-he-loves-me.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-outer-mr-smiles.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-outer-history.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-inner-settings.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-inner-he-loves-me.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-inner-mr-smiles.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-inner-history.jpg"
             }
           ],
           "simulatorDestination": "generic/platform=iOS Simulator",

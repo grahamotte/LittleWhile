@@ -51,7 +51,8 @@ struct GraveyardTimerView: View {
     var body: some View {
         GeometryReader { safeGeometry in
             GeometryReader { geometry in
-                let key = Graveyard.Key(seed: snapshot.runID, size: geometry.size, goalSeconds: snapshot.goalSeconds)
+                let layout = TimerLayout(safe: safeGeometry, full: geometry)
+                let key = Graveyard.Key(seed: snapshot.runID, size: geometry.size, goalSeconds: snapshot.goalSeconds, fold: layout.fold)
                 let graveyard = graveyard(for: key)
 
                 TimelineView(.animation(
@@ -79,7 +80,7 @@ struct GraveyardTimerView: View {
                         }
                         .foregroundStyle(GraveyardPalette.ink)
                         .shadow(color: GraveyardPalette.ghostGlow.opacity(0.35), radius: 8)
-                        .padding(.top, safeGeometry.safeAreaInsets.top + 82)
+                        .timerHeader(layout, centered: false)
                         .animation(.easeInOut(duration: 0.6), value: caption)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(accessibilityStatus). \(snapshot.clockText) remaining. \(caption). \(snapshot.goalSeconds / 60) minute focus. \(snapshot.restSeconds / 60) minute rest.")

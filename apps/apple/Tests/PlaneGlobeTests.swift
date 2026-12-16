@@ -242,4 +242,40 @@ final class PlaneGlobeTests: XCTestCase {
         XCTAssertEqual(PlaneCamera(PlaneVector(latitude: 20, longitude: -30)).longitude, -30, accuracy: 1e-9)
         XCTAssertEqual(PlaneCamera.idle, PlaneCamera(latitude: 25, longitude: 15))
     }
+
+    func testGlobeKeepsItsPlaceOnAnOrdinaryPhone() {
+        let sky = PlaneSkyLayout(TimerLayout(size: CGSize(width: 400, height: 800), safeArea: EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0)))
+
+        XCTAssertEqual(sky.globeRadius, 184, accuracy: 1e-9)
+        XCTAssertEqual(sky.globeCenter.x, 200)
+        XCTAssertEqual(sky.globeCenter.y, 488, accuracy: 1e-9)
+        XCTAssertEqual(sky.moonCenter.x, 336, accuracy: 1e-9)
+        XCTAssertEqual(sky.moonCenter.y, 112, accuracy: 1e-9)
+    }
+
+    func testMoonDropsBelowTheSideStatusBarAndTheControls() {
+        let outer = TimerLayout(
+            size: CGSize(width: 466, height: 678),
+            safeArea: EdgeInsets(top: 0, leading: 0, bottom: 34, trailing: 84),
+            occlusions: [CGRect(x: 382, y: 0, width: 84, height: 174)],
+        )
+        let tall = TimerLayout(size: CGSize(width: 669, height: 951), safeArea: EdgeInsets(top: 82, leading: 0, bottom: 34, trailing: 0), folds: true)
+
+        XCTAssertGreaterThan(PlaneSkyLayout(outer).moonCenter.y - PlaneSkyLayout.moonRadius(size: outer.size), 174)
+        XCTAssertGreaterThan(PlaneSkyLayout(tall).moonCenter.y - PlaneSkyLayout.moonRadius(size: tall.size), 144)
+    }
+
+    func testGlobeAndMoonStayOffTheFold() {
+        let vertical = CGRect(x: 455, y: 0, width: 40, height: 669)
+        let horizontal = CGRect(x: 0, y: 455, width: 669, height: 40)
+        let wide = PlaneSkyLayout(TimerLayout(size: CGSize(width: 951, height: 669), division: vertical, folds: true))
+        let tall = PlaneSkyLayout(TimerLayout(size: CGSize(width: 669, height: 951), division: horizontal, folds: true))
+
+        XCTAssertGreaterThan(wide.globeCenter.x - wide.globeRadius, vertical.maxX)
+        XCTAssertLessThan(wide.globeCenter.x + wide.globeRadius, 951)
+        XCTAssertLessThan(wide.moonCenter.x + 31, vertical.minX)
+        XCTAssertGreaterThan(tall.globeCenter.y - tall.globeRadius, horizontal.maxY)
+        XCTAssertLessThan(tall.globeCenter.y + tall.globeRadius, 951)
+        XCTAssertLessThan(tall.moonCenter.y + 31, horizontal.minY)
+    }
 }

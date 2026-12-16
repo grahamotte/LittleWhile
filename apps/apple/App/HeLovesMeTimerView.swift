@@ -37,7 +37,8 @@ struct HeLovesMeTimerView: View {
     var body: some View {
         GeometryReader { safeGeometry in
             GeometryReader { geometry in
-                let key = HeLovesMeDaisy.Key(seed: snapshot.runID, size: geometry.size, goalSeconds: snapshot.goalSeconds)
+                let layout = TimerLayout(safe: safeGeometry, full: geometry)
+                let key = HeLovesMeDaisy.Key(seed: snapshot.runID, size: geometry.size, goalSeconds: snapshot.goalSeconds, stage: layout.stage, top: layout.fold == nil ? layout.safeArea.top + 190 : layout.stage.minY + 24)
                 let daisy = daisy(for: key)
 
                 TimelineView(.animation(
@@ -71,7 +72,7 @@ struct HeLovesMeTimerView: View {
                             .transition(.opacity)
                         }
                         .foregroundStyle(HeLovesMePalette.ink)
-                        .padding(.top, safeGeometry.safeAreaInsets.top + 82)
+                        .timerHeader(layout)
                         .animation(.easeInOut(duration: 0.6), value: caption)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(accessibilityStatus). \(snapshot.clockText) remaining. \(caption). \(snapshot.goalSeconds / 60) minute focus. \(snapshot.restSeconds / 60) minute rest.")

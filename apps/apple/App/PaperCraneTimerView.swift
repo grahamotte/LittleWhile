@@ -64,7 +64,14 @@ struct PaperCraneTimerView: View {
     var body: some View {
         GeometryReader { safeGeometry in
             GeometryReader { geometry in
-                let key = PaperCrane.Key(size: geometry.size, top: safeGeometry.safeAreaInsets.top + 196, goalSeconds: snapshot.goalSeconds)
+                let layout = TimerLayout(safe: safeGeometry, full: geometry)
+                let key = PaperCrane.Key(
+                    size: geometry.size,
+                    top: layout.fold == nil ? layout.safeArea.top + 196 : layout.stage.minY + 24,
+                    goalSeconds: snapshot.goalSeconds,
+                    bottom: geometry.size.height - layout.safeArea.bottom - 60,
+                    stage: layout.stage,
+                )
                 let crane = crane(for: key)
 
                 ZStack(alignment: .top) {
@@ -119,7 +126,7 @@ struct PaperCraneTimerView: View {
                                     .transition(.opacity)
                             }
                             .foregroundStyle(PaperCranePalette.ink)
-                            .padding(.top, safeGeometry.safeAreaInsets.top + 82)
+                            .timerHeader(layout)
                             .animation(.easeInOut(duration: 0.6), value: caption)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(accessibilityStatus). \(snapshot.clockText) remaining. \(caption). \(snapshot.goalSeconds / 60) minute focus. \(snapshot.restSeconds / 60) minute rest.")
@@ -137,6 +144,7 @@ struct PaperCraneTimerView: View {
                             .animation(.spring(duration: 0.5), value: tally)
                             .frame(maxHeight: .infinity, alignment: .bottom)
                             .padding(.bottom, safeGeometry.safeAreaInsets.bottom + 22)
+                            .offset(x: layout.stage.midX - layout.bounds.midX)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(tally) paper cranes")
                         }

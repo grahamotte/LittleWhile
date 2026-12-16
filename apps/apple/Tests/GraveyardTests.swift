@@ -54,6 +54,22 @@ final class GraveyardTests: XCTestCase {
         }
     }
 
+    func testGravesAndMoonStayOffTheFold() {
+        let vertical = CGRect(x: 455, y: 0, width: 40, height: 669)
+        let wide = GraveyardLayout(size: CGSize(width: 951, height: 669), fold: .vertical(vertical))
+        let flat = GraveyardLayout(size: CGSize(width: 951, height: 669))
+        for grave in wide.graves {
+            let half = wide.stoneSize(grave).width / 2
+            XCTAssertTrue(grave.ground.x + half < vertical.minX || grave.ground.x - half > vertical.maxX)
+        }
+        XCTAssertEqual(zip(wide.graves, flat.graves).filter { $0 != $1 }.count, 1)
+        XCTAssertEqual(wide.moonCenter, flat.moonCenter)
+
+        let tall = GraveyardLayout(size: CGSize(width: 669, height: 951), fold: .horizontal(CGRect(x: 0, y: 455, width: 669, height: 40)))
+        XCTAssertLessThan(tall.moonCenter.y + tall.moonRadius, 455)
+        XCTAssertEqual(tall.graves, GraveyardLayout(size: CGSize(width: 669, height: 951)).graves)
+    }
+
     func testDegenerateSizesStillProduceAUsableLayout() {
         let layout = GraveyardLayout(size: CGSize(width: CGFloat.nan, height: -10))
 

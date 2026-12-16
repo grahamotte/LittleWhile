@@ -6,12 +6,17 @@ struct MrSmilesAnimation {
         let size: CGSize
         let faceRadius: CGFloat
         let screenCornerRadius: CGFloat
+
+        var isEmpty: Bool {
+            !(size.width > 0 && size.height > 0)
+        }
     }
 
     private enum Interaction {
         case stop
         case flick(CGVector)
         case move(CGPoint)
+        case resize(Layout)
     }
 
     private struct InteractionEvent {
@@ -21,6 +26,8 @@ struct MrSmilesAnimation {
 
     private(set) var motion: MrSmilesMotion?
     private var runID: UUID?
+    private var startLayout: Layout?
+    private var startHome: CGPoint?
     private var layout: Layout?
     private var latestSnapshot: TimerSnapshot?
     private var interactions: [InteractionEvent] = []
@@ -32,6 +39,7 @@ struct MrSmilesAnimation {
         size: CGSize,
         faceRadius: CGFloat,
         screenCornerRadius: CGFloat,
+        home: CGPoint? = nil,
     ) {
         let snapshot: TimerSnapshot
         if let latestSnapshot, latestSnapshot.runID == incomingSnapshot.runID, latestSnapshot.sampledAt > incomingSnapshot.sampledAt {
@@ -52,15 +60,24 @@ struct MrSmilesAnimation {
             interactions.removeAll { $0.elapsed > elapsed }
         }
 
-        if runID != snapshot.runID || self.layout != layout || elapsed < (motion?.elapsed ?? 0) || motion == nil {
+        let moved = self.layout != layout || startHome != home
+        let restarts = runID != snapshot.runID || startLayout?.isEmpty != false || (elapsed <= 0 && moved)
+        if restarts {
+            interactions.removeAll()
+            startLayout = layout
+            startHome = home
+        }
+        if restarts || elapsed < (motion?.elapsed ?? 0) || motion == nil {
+            let start = startLayout ?? layout
             motion = MrSmilesMotion(
                 seed: snapshot.runID,
-                size: size,
-                faceRadius: faceRadius,
-                screenCornerRadius: screenCornerRadius,
+                size: start.size,
+                faceRadius: start.faceRadius,
+                screenCornerRadius: start.screenCornerRadius,
+                home: startHome,
             )
             runID = snapshot.runID
-            self.layout = layout
+            self.layout = start
             appliedInteractionCount = 0
         }
 
@@ -73,6 +90,17 @@ struct MrSmilesAnimation {
                 appliedInteractionCount += 1
             }
             motion.advance(to: elapsed)
+            if self.layout != layout, !layout.isEmpty {
+                apply(.resize(layout), to: &motion)
+                if appliedInteractionCount > 0,
+                   case .resize = interactions[appliedInteractionCount - 1].interaction,
+                   interactions[appliedInteractionCount - 1].elapsed == motion.elapsed {
+                    interactions.remove(at: appliedInteractionCount - 1)
+                    appliedInteractionCount -= 1
+                }
+                interactions.insert(InteractionEvent(elapsed: motion.elapsed, interaction: .resize(layout)), at: appliedInteractionCount)
+                appliedInteractionCount += 1
+            }
             self.motion = motion
         }
     }
@@ -108,6 +136,7 @@ struct MrSmilesAnimation {
             size: layout.size,
             faceRadius: layout.faceRadius,
             screenCornerRadius: layout.screenCornerRadius,
+            home: startHome,
         )
         guard var motion, apply(interaction, to: &motion) else { return false }
         interactions.removeAll { $0.elapsed > motion.elapsed }
@@ -118,7 +147,7 @@ struct MrSmilesAnimation {
     }
 
     @discardableResult
-    private func apply(_ interaction: Interaction, to motion: inout MrSmilesMotion) -> Bool {
+    private mutating func apply(_ interaction: Interaction, to motion: inout MrSmilesMotion) -> Bool {
         switch interaction {
         case .stop:
             motion.stop()
@@ -127,6 +156,10 @@ struct MrSmilesAnimation {
             return motion.flick(velocity: velocity)
         case let .move(position):
             return motion.move(to: position)
+        case let .resize(layout):
+            motion.resize(size: layout.size, faceRadius: layout.faceRadius, screenCornerRadius: layout.screenCornerRadius)
+            self.layout = layout
+            return true
         }
     }
 

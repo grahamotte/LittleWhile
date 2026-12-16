@@ -36,6 +36,34 @@ final class HeLovesMeDaisyTests: XCTestCase {
         XCTAssertEqual(HeLovesMeLayout(size: CGSize(width: 1_024, height: 1_366)).centerRadius, 44)
     }
 
+    func testShortScreensLowerTheFlowerBelowTheCaption() {
+        let size = CGSize(width: 951, height: 669)
+        let layout = HeLovesMeLayout(size: size, top: 190)
+        let reach = layout.centerRadius * 0.55 + layout.petalLength
+
+        XCTAssertGreaterThanOrEqual(layout.headCenter.y - reach, 190 - 0.0001)
+        XCTAssertLessThan(layout.headCenter.y + reach, layout.stemBase.y)
+        XCTAssertEqual(HeLovesMeLayout(size: self.size, top: 249), HeLovesMeLayout(size: self.size))
+    }
+
+    func testFlowerStaysInsideItsStage() {
+        let stages = [
+            (CGSize(width: 951, height: 669), CGRect(x: 495, y: 0, width: 456, height: 669)),
+            (CGSize(width: 669, height: 951), CGRect(x: 0, y: 495, width: 669, height: 456)),
+        ]
+        for (size, stage) in stages {
+            let layout = HeLovesMeLayout(size: size, stage: stage, top: stage.minY + 24)
+            let reach = layout.centerRadius * 0.55 + layout.petalLength
+            let flower = CGRect(x: layout.headCenter.x - reach, y: layout.headCenter.y - reach, width: reach * 2, height: reach * 2)
+
+            XCTAssertTrue(stage.contains(flower))
+            XCTAssertEqual(layout.headCenter.x, stage.midX)
+            XCTAssertEqual(layout.stemBase.x, stage.midX)
+            XCTAssertEqual(layout.groundY(at: stage.midX), layout.stemBase.y, accuracy: 0.0001)
+            XCTAssertLessThan(flower.maxY, layout.stemBase.y)
+        }
+    }
+
     func testSwayRotatesTheHeadAroundTheStemBase() {
         let layout = HeLovesMeLayout(size: size)
         let tilted = layout.headCenter(sway: 0.1)

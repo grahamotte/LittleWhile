@@ -10,25 +10,30 @@ struct BoringTimerView: View {
     let snapshot: TimerSnapshot
 
     var body: some View {
-        GeometryReader { geometry in
-            let diameter = min(geometry.size.width - 64, geometry.size.height * 0.52, 380)
+        GeometryReader { safeGeometry in
+            GeometryReader { geometry in
+                let layout = TimerLayout(safe: safeGeometry, full: geometry)
+                let area = layout.clockArea
+                let diameter = max(0, min(area.width - 64, layout.fold == nil ? area.height * 0.52 : area.height - 32, 380))
 
-            ZStack {
-                BoringPalette.background
-                    .ignoresSafeArea()
+                ZStack {
+                    BoringPalette.background
 
-                BoringDial(progress: snapshot.progress) {
-                    Text(snapshot.clockText)
-                        .font(.system(size: diameter * 0.21, weight: .regular, design: .rounded))
-                        .monospacedDigit()
-                        .tracking(-2)
-                        .contentTransition(.numericText(countsDown: true))
+                    BoringDial(progress: snapshot.progress) {
+                        Text(snapshot.clockText)
+                            .font(.system(size: diameter * 0.21, weight: .regular, design: .rounded))
+                            .monospacedDigit()
+                            .tracking(-2)
+                            .contentTransition(.numericText(countsDown: true))
+                    }
+                    .frame(width: diameter, height: diameter)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(accessibilityStatus). \(snapshot.clockText) remaining. \(snapshot.goalSeconds / 60) minute focus. \(snapshot.restSeconds / 60) minute rest.")
+                    .foregroundStyle(BoringPalette.ink)
+                    .position(x: area.midX, y: area.midY)
                 }
-                .frame(width: diameter, height: diameter)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(accessibilityStatus). \(snapshot.clockText) remaining. \(snapshot.goalSeconds / 60) minute focus. \(snapshot.restSeconds / 60) minute rest.")
-                .foregroundStyle(BoringPalette.ink)
             }
+            .ignoresSafeArea()
         }
     }
 

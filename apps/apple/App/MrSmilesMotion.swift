@@ -10,7 +10,7 @@ struct MrSmilesMotion {
     private(set) var leftWinkUntil: TimeInterval = -.infinity
     private(set) var rightWinkUntil: TimeInterval = -.infinity
 
-    private let bounds: Bounds
+    private var bounds: Bounds
     private let livelyRebounds: Bool
     private var anchorPosition: CGPoint
     private var anchorRotation: Double
@@ -28,7 +28,7 @@ struct MrSmilesMotion {
         elapsed < rightWinkUntil
     }
 
-    init(seed: UUID, size: CGSize, faceRadius: CGFloat, screenCornerRadius: CGFloat) {
+    init(seed: UUID, size: CGSize, faceRadius: CGFloat, screenCornerRadius: CGFloat, home: CGPoint? = nil) {
         var random = Random(seed: seed)
         let quadrant = Double(random.next() % 4)
         let angle = quadrant * .pi / 2 + .pi / 8 + random.unit() * .pi / 4
@@ -37,7 +37,7 @@ struct MrSmilesMotion {
             size: size,
             faceRadius: faceRadius,
             screenCornerRadius: screenCornerRadius,
-            position: CGPoint(x: size.width / 2, y: size.height / 2),
+            position: home ?? CGPoint(x: size.width / 2, y: size.height / 2),
             velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
             randomState: random.next(),
             livelyRebounds: true,
@@ -110,6 +110,17 @@ struct MrSmilesMotion {
         anchorRotation = rotation
         anchorTime = elapsed
         return true
+    }
+
+    mutating func resize(size: CGSize, faceRadius: CGFloat, screenCornerRadius: CGFloat) {
+        let previous = bounds
+        bounds = Bounds(size: size, faceRadius: faceRadius, screenCornerRadius: screenCornerRadius)
+        let across = previous.width > Self.tolerance ? (position.x - previous.minX) / previous.width : 0.5
+        let down = previous.height > Self.tolerance ? (position.y - previous.minY) / previous.height : 0.5
+        position = bounds.confined(CGPoint(x: bounds.minX + across * bounds.width, y: bounds.minY + down * bounds.height))
+        anchorPosition = position
+        anchorRotation = rotation
+        anchorTime = elapsed
     }
 
     mutating func advance(to time: TimeInterval) {

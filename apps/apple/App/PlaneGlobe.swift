@@ -296,3 +296,33 @@ struct PlaneGlobe {
         return (start + (end - start) * (startDepth / (startDepth - endDepth))).normalized
     }
 }
+
+struct PlaneSkyLayout: Equatable {
+    let globeCenter: CGPoint
+    let globeRadius: CGFloat
+    let moonCenter: CGPoint
+
+    init(_ layout: TimerLayout) {
+        let size = layout.size
+        let stage = layout.stage
+        if layout.fold == nil {
+            globeRadius = max(1, min(size.width * 0.46, size.height * 0.29))
+            globeCenter = CGPoint(x: size.width / 2, y: size.height * 0.61)
+        } else {
+            globeRadius = max(1, min(stage.width * 0.43, (stage.height - layout.safeArea.bottom) * 0.43))
+            globeCenter = CGPoint(x: stage.midX, y: stage.midY)
+        }
+        var moonCenter = CGPoint(x: size.width * 0.84, y: size.height * 0.14)
+        if case .vertical(let division) = layout.fold {
+            moonCenter.x = division.minX * 0.8
+        } else if layout.adapts {
+            let obstruction = max(layout.statusArea?.maxY ?? 0, layout.safeArea.top + TimerLayout.controlsHeight)
+            moonCenter.y = max(moonCenter.y, obstruction + Self.moonRadius(size: size) + 10)
+        }
+        self.moonCenter = moonCenter
+    }
+
+    static func moonRadius(size: CGSize) -> CGFloat {
+        max(8, min(size.width, size.height) * 0.045)
+    }
+}
