@@ -29,7 +29,7 @@
     "size": "s-1vcpu-2gb"
   },
   "apps": {
-    "build": "1.3.0",
+    "build": "1.4.0",
     "contactEmail": "go@graham.lol",
     "contactFirstName": "Graham",
     "contactLastName": "Otte",
@@ -89,6 +89,38 @@
             {
               "displayType": "APP_IPHONE_61",
               "path": "assets/screenshots/iphone-history.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-outer-settings.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-outer-he-loves-me.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-outer-mr-smiles.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-outer-history.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-inner-settings.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-inner-he-loves-me.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-inner-mr-smiles.jpg"
+            },
+            {
+              "displayType": "APP_IPHONE_DUO",
+              "path": "assets/screenshots/iphone-duo-inner-history.jpg"
             }
           ],
           "simulatorDestination": "generic/platform=iOS Simulator",
@@ -99,7 +131,7 @@
         }
       }
     },
-    "version": "1.3.0",
-    "whatsNew": "New theme: Bon Voyage, where a plane flies between capitals and famous cities on a 3D globe while you focus, with real-time day and night, glowing city lights, and a starry night sky."
+    "version": "1.4.0",
+    "whatsNew": "Little While now fits iPhone Duo. Every theme looks right on both displays, half folded, and in Split View, and your timer keeps going as you open or close your phone."
   }
 }

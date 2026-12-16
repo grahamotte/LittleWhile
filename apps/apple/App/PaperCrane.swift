@@ -33,14 +33,15 @@ struct PaperCraneLayout: Equatable {
     let size: CGSize
     let frame: CGRect
 
-    init(size: CGSize, top: CGFloat) {
+    init(size: CGSize, top: CGFloat, bottom: CGFloat = .infinity, stage: CGRect? = nil) {
         let width = max(0, size.width.isFinite ? size.width : 0)
         let height = max(0, size.height.isFinite ? size.height : 0)
         self.size = CGSize(width: width, height: height)
         let upper = min(height, max(0, top))
-        let lower = height * 0.88
-        let side = min(width * 0.8, max(0, lower - upper), 420)
-        frame = CGRect(x: (width - side) / 2, y: upper + (max(0, lower - upper) - side) / 2, width: side, height: side)
+        let lower = min(height * 0.88, bottom)
+        let stage = stage ?? CGRect(x: 0, y: 0, width: width, height: height)
+        let side = min(stage.width * 0.8, max(0, lower - upper), 420)
+        frame = CGRect(x: stage.midX - side / 2, y: upper + (max(0, lower - upper) - side) / 2, width: side, height: side)
     }
 }
 
@@ -49,6 +50,8 @@ struct PaperCrane {
         let size: CGSize
         let top: CGFloat
         let goalSeconds: Int
+        var bottom: CGFloat = .infinity
+        var stage: CGRect?
     }
 
     struct Fit: Equatable {
@@ -89,7 +92,7 @@ struct PaperCrane {
 
     init(key: Key) {
         self.key = key
-        layout = PaperCraneLayout(size: key.size, top: key.top)
+        layout = PaperCraneLayout(size: key.size, top: key.top, bottom: key.bottom, stage: key.stage)
         let stages = [(Self.sheet, PaperCraneCamera.flat)] + Self.folds.map { ($0.end, $0.endCamera) }
         let rect = layout.frame
         var fits: [Fit] = []

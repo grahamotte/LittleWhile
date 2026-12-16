@@ -401,4 +401,26 @@ final class PaperCraneTests: XCTestCase {
         XCTAssertEqual(PaperCrane.elapsed(snapshot: paused, at: date.addingTimeInterval(500)), 20)
         XCTAssertEqual(PaperCrane.elapsed(snapshot: looping, at: date.addingTimeInterval(120.5)), 0.5, accuracy: 0.0001)
     }
+
+    func testLayoutKeepsThePaperAboveTheTallyOnShortScreens() {
+        let short = CGSize(width: 951, height: 669)
+
+        XCTAssertEqual(PaperCraneLayout(size: short, top: 196, bottom: 575).frame.maxY, 575, accuracy: 0.0001)
+        for (height, safeBottom) in [(667.0, 0.0), (812, 34), (844, 34), (874, 34), (956, 34)] {
+            let phone = CGSize(width: 390, height: height)
+            XCTAssertEqual(PaperCraneLayout(size: phone, top: 230, bottom: height - safeBottom - 60), PaperCraneLayout(size: phone, top: 230))
+        }
+    }
+
+    func testLayoutKeepsThePaperInsideItsStage() {
+        let vertical = CGRect(x: 495, y: 0, width: 456, height: 669)
+        let horizontal = CGRect(x: 0, y: 495, width: 669, height: 456)
+
+        let wide = PaperCraneLayout(size: CGSize(width: 951, height: 669), top: 24, stage: vertical)
+        XCTAssertTrue(vertical.contains(wide.frame))
+        XCTAssertEqual(wide.frame.midX, vertical.midX, accuracy: 0.0001)
+        let tall = PaperCraneLayout(size: CGSize(width: 669, height: 951), top: 519, stage: horizontal)
+        XCTAssertTrue(horizontal.contains(tall.frame))
+        XCTAssertGreaterThan(tall.frame.width, 300)
+    }
 }

@@ -940,6 +940,70 @@ final class MrSmilesMotionTests: XCTestCase {
         )
     }
 
+    func testResizeKeepsTheRelativePositionAndMomentum() {
+        var motion = MrSmilesMotion(
+            size: CGSize(width: 400, height: 800),
+            faceRadius: 50,
+            screenCornerRadius: 0,
+            position: CGPoint(x: 275, y: 225),
+            velocity: CGVector(dx: 40, dy: -20),
+            rotation: 0.5,
+            angularVelocity: 0.2,
+        )
+        motion.advance(to: 1)
+        let rotation = motion.rotation
+        let across = (motion.position.x - 50) / 300
+        let down = (motion.position.y - 50) / 700
+
+        motion.resize(size: CGSize(width: 900, height: 600), faceRadius: 50, screenCornerRadius: 0)
+
+        XCTAssertEqual(motion.position.x, 50 + across * 800, accuracy: 0.0001)
+        XCTAssertEqual(motion.position.y, 50 + down * 500, accuracy: 0.0001)
+        XCTAssertEqual(motion.velocity, CGVector(dx: 40, dy: -20))
+        XCTAssertEqual(motion.rotation, rotation)
+        XCTAssertEqual(motion.elapsed, 1)
+        let resized = motion.position
+        motion.advance(to: 1.5)
+        XCTAssertEqual(motion.position.x, resized.x + 20, accuracy: 0.0001)
+        XCTAssertEqual(motion.position.y, resized.y - 10, accuracy: 0.0001)
+    }
+
+    func testResizedFaceBouncesOffTheNewEdge() {
+        var motion = MrSmilesMotion(
+            size: CGSize(width: 400, height: 800),
+            faceRadius: 50,
+            screenCornerRadius: 0,
+            position: CGPoint(x: 350, y: 400),
+            velocity: CGVector(dx: -100, dy: 0),
+        )
+        motion.resize(size: CGSize(width: 900, height: 600), faceRadius: 50, screenCornerRadius: 0)
+        XCTAssertEqual(motion.position, CGPoint(x: 850, y: 300))
+
+        motion.advance(to: 9)
+
+        XCTAssertEqual(motion.position.x, 150, accuracy: 0.0001)
+        XCTAssertEqual(motion.velocity.dx, 100, accuracy: 0.0001)
+    }
+
+    func testResizeKeepsTheFaceInsideRoundedCorners() {
+        var motion = MrSmilesMotion(
+            size: CGSize(width: 400, height: 800),
+            faceRadius: 50,
+            screenCornerRadius: 50,
+            position: CGPoint(x: 350, y: 750),
+            velocity: .zero,
+        )
+        motion.resize(size: CGSize(width: 900, height: 600), faceRadius: 50, screenCornerRadius: 120)
+
+        XCTAssertEqual(hypot(motion.position.x - 780, motion.position.y - 480), 70, accuracy: 0.0001)
+    }
+
+    func testHomeSetsTheStartingPoint() {
+        let motion = MrSmilesMotion(seed: UUID(), size: CGSize(width: 900, height: 600), faceRadius: 50, screenCornerRadius: 0, home: CGPoint(x: 700, y: 300))
+
+        XCTAssertEqual(motion.position, CGPoint(x: 700, y: 300))
+    }
+
     private func assertEqual(
         _ first: MrSmilesMotion,
         _ second: MrSmilesMotion,

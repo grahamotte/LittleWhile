@@ -60,8 +60,9 @@ struct PlaneTimerView: View {
             GeometryReader { geometry in
                 let key = PlaneTrip.Key(seed: snapshot.runID, goalSeconds: snapshot.goalSeconds, cycle: snapshot.cycle)
                 let trip = trip(for: key)
-                let radius = max(1, min(geometry.size.width * 0.46, geometry.size.height * 0.29))
-                let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height * 0.61)
+                let layout = TimerLayout(safe: safeGeometry, full: geometry)
+                let sky = PlaneSkyLayout(layout)
+                let radius = sky.globeRadius
 
                 TimelineView(.animation(
                     minimumInterval: 1.0 / 60,
@@ -79,10 +80,11 @@ struct PlaneTimerView: View {
                         PlaneWorld(
                             trip: trip,
                             flight: flight,
-                            globe: PlaneGlobe(center: center, radius: radius, camera: camera),
+                            globe: PlaneGlobe(center: sky.globeCenter, radius: radius, camera: camera),
                             sun: sun,
                             time: reduceMotion ? 0 : PlaneTrip.elapsed(snapshot: snapshot, at: context.date),
                             showsLabels: true,
+                            moonCenter: sky.moonCenter,
                         )
                         .accessibilityHidden(true)
 
@@ -95,6 +97,8 @@ struct PlaneTimerView: View {
                             if !route.isEmpty {
                                 Text(route)
                                     .font(.system(.title3, design: .rounded, weight: .bold))
+                                    .lineLimit(layout.adapts ? 1 : nil)
+                                    .minimumScaleFactor(0.6)
                             }
 
                             if !caption.isEmpty {
@@ -106,7 +110,7 @@ struct PlaneTimerView: View {
                         }
                         .foregroundStyle(PlanePalette.ink.mix(with: PlanePalette.nightInk, by: lightText))
                         .shadow(color: Color.white.mix(with: PlanePalette.night, by: lightText).opacity(0.7), radius: 6)
-                        .padding(.top, safeGeometry.safeAreaInsets.top + 82)
+                        .timerHeader(layout)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel([accessibilityStatus, "\(snapshot.clockText) remaining", route, caption, "\(snapshot.goalSeconds / 60) minute focus", "\(snapshot.restSeconds / 60) minute rest"].filter { !$0.isEmpty }.joined(separator: ". ") + ".")
                     }
@@ -291,6 +295,7 @@ private struct PlaneWorld: View {
     let sun: PlaneVector
     let time: TimeInterval
     let showsLabels: Bool
+    var moonCenter: CGPoint?
 
     private static let clouds: [(latitude: Double, longitude: Double, size: CGFloat)] = [
         (12, -150, 1), (38, -95, 0.8), (-22, -60, 1.1), (55, -20, 0.9), (5, 15, 0.75),
@@ -323,7 +328,7 @@ private struct PlaneWorld: View {
             endPoint: CGPoint(x: 0, y: size.height),
         ))
         let night = PlaneDaylight.night(at: globe.camera.vector, sun: sun)
-        let glow = CGPoint(x: size.width * 0.84, y: size.height * 0.14)
+        let glow = moonCenter ?? CGPoint(x: size.width * 0.84, y: size.height * 0.14)
         context.fill(sky, with: .radialGradient(
             Gradient(colors: [PlanePalette.sun.opacity(0.9), PlanePalette.sun.opacity(0)]),
             center: glow,
@@ -346,7 +351,7 @@ private struct PlaneWorld: View {
                 stars.addEllipse(in: CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2))
             }
             dark.fill(stars, with: .color(.white.opacity(0.85)))
-            let moon = max(8, min(size.width, size.height) * 0.045)
+            let moon = PlaneSkyLayout.moonRadius(size: size)
             var moonlight = context
             moonlight.opacity = Self.smoothstep((night - 0.55) / 0.35)
             moonlight.fill(

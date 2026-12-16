@@ -11,21 +11,23 @@ struct HeLovesMeLayout: Equatable {
     let stemBase: CGPoint
     let headCenter: CGPoint
 
-    init(size: CGSize) {
+    init(size: CGSize, stage: CGRect? = nil, top: CGFloat = 0) {
         let width = max(0, size.width.isFinite ? size.width : 0)
         let height = max(0, size.height.isFinite ? size.height : 0)
         self.size = CGSize(width: width, height: height)
-        centerRadius = max(1, min(44, min(width, height) * 0.075))
+        let stage = stage ?? CGRect(x: 0, y: 0, width: width, height: height)
+        centerRadius = max(1, min(44, min(stage.width, stage.height) * 0.075))
         petalLength = centerRadius * 2.6
         petalWidth = petalLength * 0.3
         groundLevel = height * 0.87
         moundHeight = height * 0.025
-        stemBase = CGPoint(x: width / 2, y: groundLevel - moundHeight)
-        headCenter = CGPoint(x: width / 2, y: height * 0.47)
+        stemBase = CGPoint(x: stage.midX, y: groundLevel - moundHeight)
+        let reach = centerRadius * 0.55 + petalLength
+        headCenter = CGPoint(x: stage.midX, y: min(max(stage.minY + stage.height * 0.47, top + reach), stemBase.y - reach * 1.5))
     }
 
     func groundY(at x: CGFloat) -> CGFloat {
-        let offset = (x - size.width / 2) / max(1, size.width * 0.45)
+        let offset = (x - stemBase.x) / max(1, size.width * 0.45)
         return groundLevel - moundHeight * exp(-offset * offset)
     }
 
@@ -68,6 +70,8 @@ struct HeLovesMeDaisy {
         let seed: UUID
         let size: CGSize
         let goalSeconds: Int
+        var stage: CGRect?
+        var top: CGFloat = 0
     }
 
     static let petalCount = 21
@@ -82,7 +86,7 @@ struct HeLovesMeDaisy {
 
     init(key: Key) {
         self.key = key
-        let layout = HeLovesMeLayout(size: key.size)
+        let layout = HeLovesMeLayout(size: key.size, stage: key.stage, top: key.top)
         let goal = TimeInterval(max(0, key.goalSeconds))
         let detachTimes = (0..<Self.petalCount).map { goal * Double($0) / Double(Self.petalCount) }
         var random = Random(seed: key.seed)

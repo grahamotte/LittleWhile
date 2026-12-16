@@ -14,26 +14,33 @@ struct PauseCountdownView: View {
     }
 
     var body: some View {
-        ZStack {
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .ignoresSafeArea()
+        GeometryReader { safeGeometry in
+            GeometryReader { geometry in
+                let area = TimerLayout(safe: safeGeometry, full: geometry).clockArea
 
-            VStack(spacing: 16) {
                 ZStack {
-                    Circle()
-                        .stroke(.secondary.opacity(0.3), lineWidth: 3)
-                    PauseWedge(fraction: fraction)
-                        .fill(.primary.opacity(0.85))
-                        .padding(6)
-                }
-                .frame(width: 140, height: 140)
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
 
-                Text("Resuming in \(seconds)s")
-                    .font(.system(.title3, design: .rounded, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(.primary)
+                    VStack(spacing: 16) {
+                        ZStack {
+                            Circle()
+                                .stroke(.secondary.opacity(0.3), lineWidth: 3)
+                            PauseWedge(fraction: fraction)
+                                .fill(.primary.opacity(0.85))
+                                .padding(6)
+                        }
+                        .frame(width: 140, height: 140)
+
+                        Text("Resuming in \(seconds)s")
+                            .font(.system(.title3, design: .rounded, weight: .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(.primary)
+                    }
+                    .position(x: area.midX, y: area.midY)
+                }
             }
+            .ignoresSafeArea()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Paused. Resuming in \(seconds) seconds.")

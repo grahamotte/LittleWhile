@@ -93,11 +93,9 @@ struct TimerActivityWidget: Widget {
                     Image(systemName: "checkmark")
                         .font(.caption.weight(.bold))
                 } else {
-                    content.countdown
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .frame(width: 34, alignment: .trailing)
-                        .minimumScaleFactor(0.6)
+                    CompactCountdown {
+                        content.countdown
+                    }
                 }
             } minimal: {
                 if content.hasFinished {
@@ -240,6 +238,37 @@ private struct TimerActivityView {
     }
 }
 
+private struct CompactCountdown<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let countdown = content()
+            .font(.system(size: 15, weight: .semibold, design: .rounded))
+            .monospacedDigit()
+
+        if #available(iOS 27.0, *) {
+            CompactCountdownWidth(content: countdown)
+        } else {
+            countdown
+                .frame(width: 34, alignment: .trailing)
+                .minimumScaleFactor(0.6)
+        }
+    }
+}
+
+@available(iOS 27.0, *)
+private struct CompactCountdownWidth<Content: View>: View {
+    @Environment(\.isDynamicIslandLimitedInWidth) private var isLimited
+
+    let content: Content
+
+    var body: some View {
+        content
+            .frame(width: isLimited ? 28 : 34, alignment: isLimited ? .center : .trailing)
+            .minimumScaleFactor(0.6)
+    }
+}
+
 private struct MiniBrandIcon: View {
     var body: some View {
         Image("MiniIcon")
@@ -300,11 +329,9 @@ struct TimerAlarmActivityWidget: Widget {
                     Image(systemName: "alarm.fill")
                         .font(.caption.weight(.bold))
                 } else {
-                    content.countdown
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .frame(width: 34, alignment: .trailing)
-                        .minimumScaleFactor(0.6)
+                    CompactCountdown {
+                        content.countdown
+                    }
                 }
             } minimal: {
                 MiniBrandIcon()

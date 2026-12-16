@@ -8,6 +8,7 @@ struct AppView: View {
     @State private var showingRestart = false
     @State private var showingStop = false
     @State private var completedRunID: UUID?
+    @State private var adapts = false
 
     init(store: RunStore? = nil) {
         _store = State(initialValue: store ?? RunStore())
@@ -49,10 +50,19 @@ struct AppView: View {
                     completed
                 }
         }
+        .background {
+            GeometryReader { geometry in
+                let layout = TimerLayout(safe: geometry, full: geometry)
+                Color.clear
+                    .onChange(of: layout.adapts, initial: true) { _, adapts in
+                        self.adapts = adapts
+                    }
+            }
+        }
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .settings:
-                RunSettingsView(currentRun: store.currentRun) { minutes, restMinutes, loops, theme in
+                RunSettingsView(currentRun: store.currentRun, compact: adapts) { minutes, restMinutes, loops, theme in
                     store.startRun(minutes: minutes, theme: theme, restMinutes: restMinutes, loops: loops)
                     synchronizeCompanion(userInitiated: true)
                 }

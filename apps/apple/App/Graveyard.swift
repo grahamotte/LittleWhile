@@ -31,22 +31,28 @@ struct GraveyardLayout: Equatable {
     let moonRadius: CGFloat
     let graves: [GraveyardGrave]
 
-    init(size: CGSize) {
+    init(size: CGSize, fold: TimerLayout.Fold? = nil) {
         let width = max(0, size.width.isFinite ? size.width : 0)
         let height = max(0, size.height.isFinite ? size.height : 0)
         self.size = CGSize(width: width, height: height)
         horizon = height * 0.62
         stoneWidth = max(1, min(84, min(width, height * 0.62) * 0.2))
         moonRadius = max(1, min(70, min(width, height) * 0.13))
-        moonCenter = CGPoint(x: width * 0.76, y: height * 0.42)
+        var moonCenter = CGPoint(x: width * 0.76, y: height * 0.42)
+        if case .horizontal(let division) = fold {
+            moonCenter.y = min(moonCenter.y, division.minY - moonRadius * 1.1)
+        }
+        self.moonCenter = moonCenter
         var graves: [GraveyardGrave] = []
         for (row, count) in Self.rows.enumerated() {
             for column in 0..<count {
                 let index = graves.count
+                let x = width * ((CGFloat(column) + 0.5) / CGFloat(count) + Self.jitter[index])
+                let reach = stoneWidth * Self.rowScales[row] * 0.75
                 graves.append(GraveyardGrave(
                     row: row,
                     ground: CGPoint(
-                        x: width * ((CGFloat(column) + 0.5) / CGFloat(count) + Self.jitter[index]),
+                        x: Self.clear(x, reach: reach, of: fold),
                         y: height * Self.rowDepths[row],
                     ),
                     scale: Self.rowScales[row],
@@ -56,6 +62,11 @@ struct GraveyardLayout: Equatable {
             }
         }
         self.graves = graves
+    }
+
+    private static func clear(_ x: CGFloat, reach: CGFloat, of fold: TimerLayout.Fold?) -> CGFloat {
+        guard case .vertical(let division) = fold, x + reach > division.minX, x - reach < division.maxX else { return x }
+        return x < division.midX ? division.minX - reach : division.maxX + reach
     }
 
     func hillY(at x: CGFloat) -> CGFloat {
@@ -110,6 +121,7 @@ struct Graveyard {
         let seed: UUID
         let size: CGSize
         let goalSeconds: Int
+        var fold: TimerLayout.Fold?
     }
 
     static let hauntInterval: TimeInterval = 60
@@ -128,7 +140,7 @@ struct Graveyard {
 
     init(key: Key) {
         self.key = key
-        let layout = GraveyardLayout(size: key.size)
+        let layout = GraveyardLayout(size: key.size, fold: key.fold)
         let count = layout.graves.count
         let goal = TimeInterval(max(0, key.goalSeconds))
         let minutes = Int((goal / Self.hauntInterval).rounded(.up))

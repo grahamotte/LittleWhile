@@ -155,7 +155,7 @@ final class MrSmilesAnimationTests: XCTestCase {
         assertMotion(animation, matches: makeMotion(seed: second.id))
     }
 
-    func testGeometryChangesRebuildTheSameRunAtItsCurrentElapsedTime() throws {
+    func testGeometryChangesKeepTheFaceMovingFromWhereItWas() throws {
         let run = FocusRun(createdAt: date, startedAt: date, progressSeconds: 20)
         let snapshot = TimerSnapshot(run: run, at: date)
         let layouts: [(CGSize, CGFloat, CGFloat)] = [
@@ -165,6 +165,8 @@ final class MrSmilesAnimationTests: XCTestCase {
         ]
         var animation = MrSmilesAnimation()
         update(&animation, snapshot: snapshot, at: date)
+        var expected = makeMotion(seed: run.id)
+        expected.advance(to: 20)
 
         for (size, faceRadius, screenCornerRadius) in layouts {
             animation.update(
@@ -174,13 +176,7 @@ final class MrSmilesAnimationTests: XCTestCase {
                 faceRadius: faceRadius,
                 screenCornerRadius: screenCornerRadius,
             )
-            var expected = MrSmilesMotion(
-                seed: run.id,
-                size: size,
-                faceRadius: faceRadius,
-                screenCornerRadius: screenCornerRadius,
-            )
-            expected.advance(to: 20)
+            expected.resize(size: size, faceRadius: faceRadius, screenCornerRadius: screenCornerRadius)
 
             assertMotion(animation, matches: expected)
         }
@@ -257,7 +253,7 @@ final class MrSmilesAnimationTests: XCTestCase {
         assertMotion(animation, matches: expected)
     }
 
-    func testMultipleFlicksReplayInOrderWhenGeometryChanges() {
+    func testMultipleFlicksSurviveGeometryChanges() {
         let run = FocusRun(createdAt: date, startedAt: date, resumedAt: date)
         let snapshot = TimerSnapshot(run: run, at: date)
         let events: [(TimeInterval, CGVector)] = [
@@ -280,22 +276,19 @@ final class MrSmilesAnimationTests: XCTestCase {
             faceRadius: 60,
             screenCornerRadius: 75,
         )
-        var expected = MrSmilesMotion(seed: run.id, size: resized, faceRadius: 60, screenCornerRadius: 75)
+        var expected = makeMotion(seed: run.id)
         for (elapsed, velocity) in events {
             expected.advance(to: elapsed)
             XCTAssertTrue(expected.flick(velocity: velocity))
         }
         expected.advance(to: 80)
+        expected.resize(size: resized, faceRadius: 60, screenCornerRadius: 75)
         assertMotion(animation, matches: expected)
 
         update(&animation, snapshot: snapshot, at: date.addingTimeInterval(100))
-        var originalLayout = makeMotion(seed: run.id)
-        for (elapsed, velocity) in events {
-            originalLayout.advance(to: elapsed)
-            XCTAssertTrue(originalLayout.flick(velocity: velocity))
-        }
-        originalLayout.advance(to: 100)
-        assertMotion(animation, matches: originalLayout)
+        expected.advance(to: 100)
+        expected.resize(size: size, faceRadius: faceRadius, screenCornerRadius: screenCornerRadius)
+        assertMotion(animation, matches: expected)
     }
 
     func testStaleFrameBeforeFlickRetainsTheImpulseWhenTimeCatchesUp() {
@@ -526,7 +519,7 @@ final class MrSmilesAnimationTests: XCTestCase {
         assertMotion(animation, matches: expected)
     }
 
-    func testMoveFollowsTheFingerAndReplaysAfterAResize() throws {
+    func testMoveFollowsTheFingerAndKeepsItsPlaceAfterAResize() throws {
         let run = FocusRun(createdAt: date, startedAt: date, resumedAt: date)
         let snapshot = TimerSnapshot(run: run, at: date)
         let target = CGPoint(x: 190, y: 300)
@@ -549,10 +542,11 @@ final class MrSmilesAnimationTests: XCTestCase {
             faceRadius: faceRadius,
             screenCornerRadius: screenCornerRadius,
         )
-        var expected = MrSmilesMotion(seed: run.id, size: resized, faceRadius: faceRadius, screenCornerRadius: screenCornerRadius)
+        var expected = makeMotion(seed: run.id)
         expected.advance(to: 2)
         XCTAssertTrue(expected.move(to: target))
         expected.advance(to: 10)
+        expected.resize(size: resized, faceRadius: faceRadius, screenCornerRadius: screenCornerRadius)
         assertMotion(animation, matches: expected)
     }
 
@@ -587,7 +581,7 @@ final class MrSmilesAnimationTests: XCTestCase {
         }
     }
 
-    func testMixedStopsAndFlicksReplayAfterResizeAndStayStoppedAcrossPauseAndResume() {
+    func testMixedStopsAndFlicksStayStoppedAcrossResizePauseAndResume() {
         var run = FocusRun(createdAt: date, startedAt: date, resumedAt: date)
         let running = TimerSnapshot(run: run, at: date)
         let firstVelocity = CGVector(dx: 240, dy: -100)
@@ -607,7 +601,7 @@ final class MrSmilesAnimationTests: XCTestCase {
             faceRadius: faceRadius,
             screenCornerRadius: screenCornerRadius,
         )
-        var expected = MrSmilesMotion(seed: run.id, size: resized, faceRadius: faceRadius, screenCornerRadius: screenCornerRadius)
+        var expected = makeMotion(seed: run.id)
         expected.advance(to: 2)
         XCTAssertTrue(expected.flick(velocity: firstVelocity))
         expected.advance(to: 3)
@@ -617,6 +611,7 @@ final class MrSmilesAnimationTests: XCTestCase {
         expected.advance(to: 7)
         expected.stop()
         expected.advance(to: 80)
+        expected.resize(size: resized, faceRadius: faceRadius, screenCornerRadius: screenCornerRadius)
         assertMotion(animation, matches: expected)
 
         run.progressSeconds = 80
@@ -658,13 +653,61 @@ final class MrSmilesAnimationTests: XCTestCase {
         assertMotion(animation, matches: expected)
     }
 
-    private func update(_ animation: inout MrSmilesAnimation, snapshot: TimerSnapshot, at date: Date) {
+    func testPauseAfterAResizeReplaysTheResizeInsteadOfJumping() {
+        var run = FocusRun(createdAt: date, startedAt: date, resumedAt: date)
+        let running = TimerSnapshot(run: run, at: date)
+        let resized = CGSize(width: 844, height: 390)
+        var animation = MrSmilesAnimation()
+        update(&animation, snapshot: running, at: date.addingTimeInterval(20))
+        update(&animation, snapshot: running, at: date.addingTimeInterval(20), size: resized)
+        update(&animation, snapshot: running, at: date.addingTimeInterval(30), size: resized)
+
+        run.progressSeconds = 29.5
+        run.resumedAt = nil
+        update(&animation, snapshot: TimerSnapshot(run: run, at: date.addingTimeInterval(30)), at: date.addingTimeInterval(40), size: resized)
+
+        var expected = makeMotion(seed: run.id)
+        expected.advance(to: 20)
+        expected.resize(size: resized, faceRadius: faceRadius, screenCornerRadius: screenCornerRadius)
+        expected.advance(to: 29.5)
+        assertMotion(animation, matches: expected)
+    }
+
+    func testReadyFaceRecentersWhenTheScreenOrHomeChanges() throws {
+        let snapshot = TimerSnapshot(run: FocusRun(createdAt: date), at: date)
+        let resized = CGSize(width: 844, height: 390)
+        var animation = MrSmilesAnimation()
+        update(&animation, snapshot: snapshot, at: date)
+        update(&animation, snapshot: snapshot, at: date, size: resized)
+        XCTAssertEqual(try XCTUnwrap(animation.motion).position, CGPoint(x: 422, y: 195))
+
+        update(&animation, snapshot: snapshot, at: date, size: resized, home: CGPoint(x: 600, y: 195))
+        XCTAssertEqual(try XCTUnwrap(animation.motion).position, CGPoint(x: 600, y: 195))
+    }
+
+    func testEmptyFirstLayoutDoesNotFreezeTheFace() {
+        let run = FocusRun(createdAt: date, startedAt: date, resumedAt: date)
+        let snapshot = TimerSnapshot(run: run, at: date)
+        var animation = MrSmilesAnimation()
+        update(&animation, snapshot: snapshot, at: date.addingTimeInterval(5), size: .zero)
+        update(&animation, snapshot: snapshot, at: date.addingTimeInterval(20))
+        var expected = makeMotion(seed: run.id)
+        expected.advance(to: 20)
+        assertMotion(animation, matches: expected)
+
+        update(&animation, snapshot: snapshot, at: date.addingTimeInterval(21), size: .zero)
+        expected.advance(to: 21)
+        assertMotion(animation, matches: expected)
+    }
+
+    private func update(_ animation: inout MrSmilesAnimation, snapshot: TimerSnapshot, at date: Date, size: CGSize? = nil, home: CGPoint? = nil) {
         animation.update(
             snapshot: snapshot,
             at: date,
-            size: size,
+            size: size ?? self.size,
             faceRadius: faceRadius,
             screenCornerRadius: screenCornerRadius,
+            home: home,
         )
     }
 
