@@ -53,6 +53,13 @@ enum TimerThemes {
             preview: AnyView(PlaneThemePreview()),
             screen: { AnyView(PlaneTimerView(snapshot: $0)) },
         ),
+        TimerTheme(
+            id: "christmas",
+            name: "Christmas",
+            colorScheme: .dark,
+            preview: AnyView(ChristmasTreeThemePreview()),
+            screen: { AnyView(ChristmasTreeTimerView(snapshot: $0)) },
+        ),
     ]
 
     static func resolve(_ id: String) -> TimerTheme {
