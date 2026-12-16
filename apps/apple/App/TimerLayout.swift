@@ -48,7 +48,7 @@ struct TimerLayout: Equatable {
             let top = safeArea.top + Self.controlsHeight
             return CGRect(x: 0, y: top, width: size.width, height: max(0, division.minY - top))
         case nil:
-            return CGRect(x: 0, y: safeArea.top, width: size.width, height: max(0, size.height - safeArea.top - safeArea.bottom))
+            return bounds
         }
     }
 

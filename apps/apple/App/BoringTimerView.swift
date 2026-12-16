@@ -14,7 +14,7 @@ struct BoringTimerView: View {
             GeometryReader { geometry in
                 let layout = TimerLayout(safe: safeGeometry, full: geometry)
                 let area = layout.clockArea
-                let diameter = max(0, min(area.width - 64, layout.fold == nil ? area.height * 0.52 : area.height - 32, 380))
+                let diameter = max(0, min(area.width - 64, layout.fold == nil ? safeGeometry.size.height * 0.52 : area.height - 32, 380))
 
                 ZStack {
                     BoringPalette.background
