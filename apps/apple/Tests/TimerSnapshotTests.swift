@@ -71,7 +71,7 @@ final class TimerSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot.clockText, "00:00")
         XCTAssertEqual(snapshot.progress, 1)
         XCTAssertEqual(snapshot.controlSymbol, "arrow.counterclockwise")
-        XCTAssertEqual(snapshot.controlLabel, "New run with the same settings")
+        XCTAssertEqual(snapshot.controlLabel, "Start a new run with the same settings")
     }
 
     func testLongDurationsKeepMinutesRatherThanSwitchingToHours() {

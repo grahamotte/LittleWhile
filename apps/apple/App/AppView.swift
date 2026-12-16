@@ -125,7 +125,7 @@ struct AppView: View {
             }
             GlassIconButton(symbol: snapshot.controlSymbol, label: snapshot.controlLabel) {
                 if snapshot.status == .complete {
-                    store.restart()
+                    store.startAgain()
                 } else {
                     store.toggle()
                 }
