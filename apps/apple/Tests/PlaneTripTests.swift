@@ -216,10 +216,25 @@ final class PlaneTripTests: XCTestCase {
         let from = trip.cities[trip.legs[0].from].name
         let to = trip.cities[trip.legs[0].to].name
         XCTAssertEqual(Set([from, to]), ["Zero", "Ten"])
-        XCTAssertEqual(PlaneTrip.caption(flight: trip.flight(elapsed: 1_000), trip: trip), "welcome to \(to)")
+        XCTAssertEqual(PlaneTrip.caption(flight: trip.flight(elapsed: 1_000), trip: trip), "welcome to \(trip.cities[trip.legs[0].to].place)")
         XCTAssertEqual(PlaneTrip.route(flight: cruising, trip: trip), "\(from) → \(to)")
+        XCTAssertEqual(PlaneTrip.spokenRoute(flight: cruising, trip: trip), from == "Zero" ? "Zero, A to Ten, B" : "Ten, B to Zero, A")
+        XCTAssertEqual(PlaneTrip.spokenRoute(flight: nil, trip: trip), "")
         XCTAssertEqual(PlaneTrip.caption(flight: nil, trip: trip), "")
         XCTAssertEqual(PlaneTrip.route(flight: nil, trip: trip), "")
+    }
+
+    func testCrowdedStopsPutTheSouthernLabelBelow() {
+        func city(_ latitude: Double, _ longitude: Double) -> PlaneCity {
+            PlaneCity(name: "\(latitude) \(longitude)", country: "A", latitude: latitude, longitude: longitude)
+        }
+
+        XCTAssertEqual(PlaneTrip.labelsBelow(stops: []), [])
+        XCTAssertEqual(PlaneTrip.labelsBelow(stops: [city(40, 0), city(45, 5)]), [true, false])
+        XCTAssertEqual(PlaneTrip.labelsBelow(stops: [city(45, 5), city(40, 0)]), [false, true])
+        XCTAssertEqual(PlaneTrip.labelsBelow(stops: [city(50, 0), city(40, 2), city(30, 0)]), [false, true, false])
+        XCTAssertEqual(PlaneTrip.labelsBelow(stops: [city(50, 0), city(10, 0)]), [false, false])
+        XCTAssertEqual(PlaneTrip.labelsBelow(stops: [city(10, 0), city(5, 80)]), [false, false])
     }
 
     func testElapsedFollowsTheSnapshot() {

@@ -44,6 +44,24 @@ final class PlaneAtlasTests: XCTestCase {
         XCTAssertFalse(cities.first { $0.name == "Vatican City" }?.hub ?? true)
     }
 
+    func testPlacesNameTheCountryOnlyWhenItDiffersFromTheCity() {
+        func place(_ name: String) -> String? {
+            PlaneAtlas.cities.first { $0.name == name }?.place
+        }
+
+        XCTAssertEqual(place("Yangon"), "Yangon, Myanmar")
+        XCTAssertEqual(place("Mexico City"), "Mexico City, Mexico")
+        for name in ["Singapore", "Monaco", "Luxembourg", "Hong Kong", "Macau"] {
+            XCTAssertEqual(place(name), name)
+            XCTAssertNil(PlaneAtlas.cities.first { $0.name == name }?.region)
+        }
+        XCTAssertEqual(PlaneCity(name: "Nowhere", country: "", latitude: 0, longitude: 0).place, "Nowhere")
+        for city in PlaneAtlas.cities {
+            XCTAssertFalse(city.country.isEmpty, city.name)
+            XCTAssertFalse(city.country.contains("S.A.R"), city.name)
+        }
+    }
+
     func testCityParsingRejectsMalformedLines() {
         XCTAssertEqual(
             PlaneAtlas.city("Lima|Peru|c|-12.05|-77.05"),

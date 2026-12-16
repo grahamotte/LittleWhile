@@ -105,6 +105,8 @@ struct PlaneTimerView: View {
                                 Text(caption)
                                     .font(.system(.subheadline, design: .rounded, weight: .medium))
                                     .monospacedDigit()
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
                                     .opacity(0.75)
                             }
                         }
@@ -112,7 +114,7 @@ struct PlaneTimerView: View {
                         .shadow(color: Color.white.mix(with: PlanePalette.night, by: lightText).opacity(0.7), radius: 6)
                         .timerHeader(layout)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel([accessibilityStatus, "\(snapshot.clockText) remaining", route, caption, "\(snapshot.goalSeconds / 60) minute focus", "\(snapshot.restSeconds / 60) minute rest"].filter { !$0.isEmpty }.joined(separator: ". ") + ".")
+                        .accessibilityLabel([accessibilityStatus, "\(snapshot.clockText) remaining", PlaneTrip.spokenRoute(flight: flight, trip: trip), caption, "\(snapshot.goalSeconds / 60) minute focus", "\(snapshot.restSeconds / 60) minute rest"].filter { !$0.isEmpty }.joined(separator: ". ") + ".")
                     }
                     .contentShape(Rectangle())
                     .gesture(spinGesture(trip: trip, radius: radius))
@@ -550,6 +552,7 @@ private struct PlaneWorld: View {
     private func drawStops(in context: GraphicsContext, size canvas: CGSize, plane: PlanePlacement?) {
         guard flight != nil else { return }
         let stops = trip.stops
+        let below = PlaneTrip.labelsBelow(stops: stops)
         for (index, city) in stops.enumerated() {
             let point = city.point
             let depth = globe.depth(point)
@@ -582,18 +585,31 @@ private struct PlaneWorld: View {
             let label = layer.resolve(Text(city.name)
                 .font(.system(size: 13, weight: .heavy, design: .rounded))
                 .foregroundStyle(PlanePalette.ink))
+            let region = city.region.map {
+                layer.resolve(Text($0)
+                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PlanePalette.ink.opacity(0.7)))
+            }
             let measured = label.measure(in: CGSize(width: 240, height: 40))
+            let regionSize = region?.measure(in: CGSize(width: 240, height: 40)) ?? .zero
+            let width = max(measured.width, regionSize.width)
+            let height = measured.height + regionSize.height
+            let offset = lift + regionSize.height / 2
             let pill = CGRect(
-                x: min(max(8, center.x - measured.width / 2 - 8), max(8, canvas.width - measured.width - 24)),
-                y: center.y - lift - measured.height / 2 - 3,
-                width: measured.width + 16,
-                height: measured.height + 6,
+                x: min(max(8, center.x - width / 2 - 8), max(8, canvas.width - width - 24)),
+                y: center.y + (below[index] ? offset : -offset) - height / 2 - 3,
+                width: width + 16,
+                height: height + 6,
             )
+            let radius = measured.height / 2 + 3
             var shadow = layer
             shadow.opacity *= 0.18
-            shadow.fill(Path(roundedRect: pill.offsetBy(dx: 0, dy: 2), cornerRadius: pill.height / 2), with: .color(PlanePalette.shadow))
-            layer.fill(Path(roundedRect: pill, cornerRadius: pill.height / 2), with: .color(.white))
-            layer.draw(label, at: CGPoint(x: pill.midX, y: pill.midY))
+            shadow.fill(Path(roundedRect: pill.offsetBy(dx: 0, dy: 2), cornerRadius: radius), with: .color(PlanePalette.shadow))
+            layer.fill(Path(roundedRect: pill, cornerRadius: radius), with: .color(.white))
+            layer.draw(label, at: CGPoint(x: pill.midX, y: pill.minY + 3 + measured.height / 2))
+            if let region {
+                layer.draw(region, at: CGPoint(x: pill.midX, y: pill.maxY - 3 - regionSize.height / 2))
+            }
         }
     }
 

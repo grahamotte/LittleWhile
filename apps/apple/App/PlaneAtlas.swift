@@ -17,6 +17,14 @@ struct PlaneCity: Equatable {
     var point: PlaneVector {
         PlaneVector(latitude: latitude, longitude: longitude)
     }
+
+    var region: String? {
+        country.isEmpty || country == name ? nil : country
+    }
+
+    var place: String {
+        region.map { "\(name), \($0)" } ?? name
+    }
 }
 
 enum PlaneAtlas {
@@ -241,7 +249,7 @@ Bissau|Guinea-Bissau|c|11.87|-15.60
 Georgetown|Guyana|c|6.80|-58.17
 Port-au-Prince|Haiti|c|18.54|-72.34
 Tegucigalpa|Honduras|c|14.10|-87.22
-Hong Kong|Hong Kong S.A.R.|M|22.31|114.18
+Hong Kong|Hong Kong|M|22.31|114.18
 Budapest|Hungary|C|47.50|19.08
 Reykjavík|Iceland|C|64.15|-21.95
 New Delhi|India|C|28.60|77.20
@@ -322,7 +330,7 @@ Tripoli|Libya|c|32.89|13.18
 Vaduz|Liechtenstein|c|47.13|9.52
 Vilnius|Lithuania|c|54.68|25.32
 Luxembourg|Luxembourg|c|49.61|6.13
-Macau|Macau S.A.R|m|22.20|113.55
+Macau|Macau|m|22.20|113.55
 Antananarivo|Madagascar|c|-18.91|47.51
 Lilongwe|Malawi|c|-13.98|33.78
 Kuala Lumpur|Malaysia|C|3.17|101.70
