@@ -11,10 +11,9 @@ struct RunSettingsView: View {
     @State private var loops: Bool
     @State private var didPositionSelectors = false
 
-    let compact: Bool
     let onStart: (Int, Int, Bool, String) -> Void
 
-    init(currentRun: FocusRun, compact: Bool = false, onStart: @escaping (Int, Int, Bool, String) -> Void) {
+    init(currentRun: FocusRun, onStart: @escaping (Int, Int, Bool, String) -> Void) {
         _selectedTheme = State(initialValue: TimerThemes.resolve(currentRun.theme).id)
         _visibleTheme = State(initialValue: nil)
         _selectedMinute = State(initialValue: min(120, max(1, currentRun.goalSeconds / 60)))
@@ -22,7 +21,6 @@ struct RunSettingsView: View {
         _selectedRestMinute = State(initialValue: min(120, max(0, currentRun.restSeconds / 60)))
         _visibleRestMinute = State(initialValue: nil)
         _loops = State(initialValue: currentRun.loops)
-        self.compact = compact
         self.onStart = onStart
     }
 
@@ -32,11 +30,9 @@ struct RunSettingsView: View {
 
             ViewThatFits(in: .vertical) {
                 settings(compact: false)
-                if compact {
-                    settings(compact: true)
-                }
+                settings(compact: true)
                 ScrollView {
-                    settings(compact: compact)
+                    settings(compact: true)
                 }
                 .scrollIndicators(.hidden)
             }
