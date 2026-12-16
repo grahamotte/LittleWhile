@@ -36,7 +36,7 @@ final class TimerLayoutTests: XCTestCase {
         XCTAssertFalse(phone.adapts)
         XCTAssertNil(phone.fold)
         XCTAssertEqual(phone.stage, CGRect(x: 0, y: 0, width: 402, height: 874))
-        XCTAssertEqual(phone.clockArea, CGRect(x: 0, y: 62, width: 402, height: 778))
+        XCTAssertEqual(phone.clockArea, phone.bounds)
         XCTAssertEqual(phone.clockMargin, 0)
         XCTAssertEqual(phone.cornerInset, 24)
     }
@@ -51,7 +51,7 @@ final class TimerLayoutTests: XCTestCase {
     func testOuterDisplayCentersOnTheScreenBesideTheStatusColumn() {
         XCTAssertTrue(outer.adapts)
         XCTAssertEqual(outer.statusArea, CGRect(x: 382, y: 0, width: 84, height: 174))
-        XCTAssertEqual(outer.clockArea.midX, 233)
+        XCTAssertEqual(outer.clockArea, outer.bounds)
         XCTAssertEqual(outer.clockMargin, 84)
         XCTAssertEqual(outer.cornerInset, 0)
     }
@@ -67,8 +67,10 @@ final class TimerLayoutTests: XCTestCase {
         XCTAssertTrue(wide(folded: false).adapts)
         XCTAssertNil(wide(folded: false).fold)
         XCTAssertEqual(wide(folded: false).stage, wide(folded: false).bounds)
+        XCTAssertEqual(wide(folded: false).clockArea, wide(folded: false).bounds)
         XCTAssertTrue(tall(folded: false).adapts)
         XCTAssertNil(tall(folded: false).fold)
+        XCTAssertEqual(tall(folded: false).clockArea, tall(folded: false).bounds)
     }
 
     func testVerticalFoldPutsTheClockAndStageInSeparateHalves() {
@@ -96,6 +98,7 @@ final class TimerLayoutTests: XCTestCase {
         for layout in [leading, trailing, top] {
             XCTAssertNil(layout.fold)
             XCTAssertEqual(layout.stage, layout.bounds)
+            XCTAssertEqual(layout.clockArea, layout.bounds)
         }
     }
 }
