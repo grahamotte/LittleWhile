@@ -36,6 +36,11 @@ struct AppView: View {
                 .onChange(of: snapshot.status, initial: true) { _, status in
                     handleCompletion(snapshot)
                 }
+                .onChange(of: snapshot.canStop) { _, canStop in
+                    if !canStop {
+                        showingStop = false
+                    }
+                }
                 .onChange(of: snapshot.status) { _, status in
                     guard status == .running, !store.currentRun.isRunning else { return }
                     store.refresh()
@@ -72,28 +77,7 @@ struct AppView: View {
                     .presentationDragIndicator(.visible)
             }
         }
-        .confirmationDialog("Start this run over?", isPresented: $showingRestart, titleVisibility: .visible) {
-            Button("Start over") {
-                store.restart()
-                synchronizeCompanion()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Your progress will stay in History. A fresh run with the same times and theme will be ready to start.")
-        }
-        .confirmationDialog(
-            store.currentRun.loops ? "Stop this loop?" : "Stop this run?",
-            isPresented: $showingStop,
-            titleVisibility: .visible,
-        ) {
-            Button("Stop", role: .destructive) {
-                store.stop()
-                synchronizeCompanion()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Your progress will stay in History. A fresh run with the same times and theme will be ready to start.")
-        }
+        .preferredColorScheme(showingStop || showingRestart ? TimerThemes.resolve(store.currentRun.theme).colorScheme : nil)
         .alert("Alarm couldn’t be confirmed", isPresented: Binding(
             get: { companion?.alarmIssue != nil },
             set: { if !$0 { companion?.alarmIssue = nil } },
@@ -134,6 +118,19 @@ struct AppView: View {
                 GlassIconButton(symbol: "stop.fill", label: snapshot.stopLabel) {
                     showingStop = true
                 }
+                .confirmationDialog(
+                    store.currentRun.loops ? "Stop this loop?" : "Stop this run?",
+                    isPresented: $showingStop,
+                    titleVisibility: .visible,
+                ) {
+                    Button("Stop", role: .destructive) {
+                        store.stop()
+                        synchronizeCompanion()
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("Your progress will stay in History. A fresh run with the same times and theme will be ready to start.")
+                }
                 .transition(.scale.combined(with: .opacity))
             }
             GlassIconButton(symbol: snapshot.controlSymbol, label: snapshot.controlLabel) {
@@ -153,6 +150,15 @@ struct AppView: View {
             .accessibilityHint("Touch and hold for the start over option.")
             .accessibilityAction(named: "Start over") {
                 showingRestart = true
+            }
+            .confirmationDialog("Start this run over?", isPresented: $showingRestart, titleVisibility: .visible) {
+                Button("Start over") {
+                    store.restart()
+                    synchronizeCompanion()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your progress will stay in History. A fresh run with the same times and theme will be ready to start.")
             }
         }
         .padding(.horizontal, 24)
