@@ -36,6 +36,8 @@ struct PlaneTrip {
     static let longestLegSeconds: TimeInterval = 20 * 60
     static let shortestHop = 300.0
     static let climb = 0.12
+    static let crowdedDistance = 4_000.0
+    static let crowdedLatitude = 14.0
     static let straightness = cos(45 * Double.pi / 180)
 
     let key: Key
@@ -168,7 +170,7 @@ struct PlaneTrip {
             let kilometers = Int(flight.remainingKilometers.rounded())
             return "\(kilometers.formatted(.number.grouping(.automatic))) km to go"
         case .landed:
-            return "welcome to \(trip.stops.last?.name ?? "")"
+            return "welcome to \(trip.stops.last?.place ?? "")"
         }
     }
 
@@ -176,6 +178,26 @@ struct PlaneTrip {
         guard let flight, trip.legs.indices.contains(flight.leg) else { return "" }
         let leg = trip.legs[flight.leg]
         return "\(trip.cities[leg.from].name) → \(trip.cities[leg.to].name)"
+    }
+
+    static func spokenRoute(flight: PlaneFlight?, trip: PlaneTrip) -> String {
+        guard let flight, trip.legs.indices.contains(flight.leg) else { return "" }
+        let leg = trip.legs[flight.leg]
+        return "\(trip.cities[leg.from].place) to \(trip.cities[leg.to].place)"
+    }
+
+    static func labelsBelow(stops: [PlaneCity]) -> [Bool] {
+        var below = Array(repeating: false, count: stops.count)
+        var placed: [Int] = []
+        for index in stops.indices.sorted(by: { stops[$0].latitude > stops[$1].latitude }) {
+            below[index] = placed.contains { other in
+                !below[other] &&
+                    stops[other].latitude - stops[index].latitude < crowdedLatitude &&
+                    stops[other].point.angle(to: stops[index].point) * earthRadius < crowdedDistance
+            }
+            placed.append(index)
+        }
+        return below
     }
 
     private func flight(_ stage: PlaneFlight.Stage, leg index: Int, progress: Double, along: Double, total: Double, of leg: PlaneLeg) -> PlaneFlight {
