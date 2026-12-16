@@ -29,7 +29,7 @@
     "size": "s-1vcpu-2gb"
   },
   "apps": {
-    "build": "1.4.0",
+    "build": "1.5.0",
     "contactEmail": "go@graham.lol",
     "contactFirstName": "Graham",
     "contactLastName": "Otte",
@@ -131,7 +131,7 @@
         }
       }
     },
-    "version": "1.4.0",
-    "whatsNew": "Little While now fits iPhone Duo. Every theme looks right on both displays, half folded, and in Split View, and your timer keeps going as you open or close your phone."
+    "version": "1.5.0",
+    "whatsNew": "New Christmas theme: trim a snowy tree light by light while you focus, and watch the star light up when you finish.\n\nLittle While now fits iPhone Duo, on both displays, half folded, and in Split View.\n\nAlso new:\n- Bon Voyage shows the country for each stop.\n- When a timer finishes, one tap starts the next one.\n- Every setting, including Loop, fits on one screen.\n- Layout fixes."
   }
 }
