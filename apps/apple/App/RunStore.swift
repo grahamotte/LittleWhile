@@ -168,6 +168,11 @@ final class RunStore {
         save()
     }
 
+    func startAgain(at date: Date = .now) {
+        restart(at: date)
+        start(at: date)
+    }
+
     func deleteRun(id: UUID) {
         guard id != currentRun.id else {
             save()

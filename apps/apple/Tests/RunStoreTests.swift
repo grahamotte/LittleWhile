@@ -580,6 +580,30 @@ final class RunStoreTests: XCTestCase {
         }
     }
 
+    func testStartAgainRunsSameSettingsAndKeepsFinishedRunInHistory() async throws {
+        try withDefaults { defaults in
+            let store = RunStore(defaults: defaults, now: date)
+            store.startRun(minutes: 5, theme: "garden", restMinutes: 1, at: date)
+            let finishedIdentifier = store.currentRun.id
+            let again = date.addingTimeInterval(400)
+
+            store.startAgain(at: again)
+
+            XCTAssertNotEqual(store.currentRun.id, finishedIdentifier)
+            XCTAssertEqual(store.currentRun.goalSeconds, 300)
+            XCTAssertEqual(store.currentRun.restSeconds, 60)
+            XCTAssertEqual(store.currentRun.theme, "garden")
+            XCTAssertFalse(store.currentRun.loops)
+            XCTAssertEqual(store.currentRun.startedAt, again)
+            XCTAssertEqual(store.currentRun.resumedAt, again)
+            XCTAssertEqual(store.currentRun.remaining(at: again), 360)
+            XCTAssertEqual(store.history.first?.id, finishedIdentifier)
+            XCTAssertTrue(store.history[0].isComplete(at: again))
+            XCTAssertFalse(store.history[0].isRunning)
+            XCTAssertEqual(try savedRuns(defaults), store.runs)
+        }
+    }
+
     func testStartRunAndRestartPreserveLoop() async throws {
         try withDefaults { defaults in
             let store = RunStore(defaults: defaults, now: date)

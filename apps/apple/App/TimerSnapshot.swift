@@ -75,7 +75,7 @@ struct TimerSnapshot: Equatable {
         case .ready: "Start timer"
         case .running: "Pause timer"
         case .paused: "Resume timer"
-        case .complete: "New run with the same settings"
+        case .complete: "Start a new run with the same settings"
         }
     }
 }
