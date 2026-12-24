@@ -4,7 +4,8 @@ import Loop from "../components/Loop.astro";
 import PauseDial from "../components/PauseDial.astro";
 import Phone from "../components/Phone.astro";
 import Layout from "../layouts/Layout.astro";
-import { appStoreUrl } from "../site";
+
+const appStoreUrl = `https://apps.apple.com/us/app/little-while-pomodoro/id${config.site.appStoreId}`;
 
 const steps = [
   {
@@ -59,6 +60,7 @@ const details = [
 ---
 
 <Layout>
+  <meta slot="head" name="twitter:card" content="summary_large_image" />
   <section class="relative overflow-hidden">
     <div class="mx-auto grid w-full max-w-5xl items-center gap-14 px-6 pt-10 pb-20 sm:px-8 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:gap-16 md:pt-16 md:pb-28">
       <div class="max-w-xl">
@@ -108,7 +110,7 @@ const details = [
         }
       </ol>
 
-      <div class="mt-24 grid items-center gap-12 rounded-[28px] bg-paper px-6 py-12 sm:px-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16 md:py-14">
+      <div class="mt-24 grid items-center gap-12 rounded-[28px] bg-page px-6 py-12 sm:px-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16 md:py-14">
         <div class="max-w-lg">
           <h3 class="font-serif text-[1.625rem] leading-tight font-medium text-balance">A pause that doesn't let you wander off</h3>
           <p class="mt-4 leading-relaxed text-ink-2">
@@ -181,14 +183,14 @@ const details = [
   </section>
 
   <section class="mx-auto w-full max-w-5xl px-6 pb-24 sm:px-8 md:pb-32">
-    <div class="relative overflow-hidden rounded-[28px] bg-night px-6 pt-12 pb-32 text-center text-paper sm:px-12 sm:pb-40">
+    <div class="relative overflow-hidden rounded-[28px] bg-night px-6 pt-12 pb-32 text-center text-page sm:px-12 sm:pb-40">
       <img src="/icon.png" alt="" width="72" height="72" class="mx-auto size-[72px] rounded-[16px]" loading="lazy" />
       <h2 class="mt-6 font-serif text-[2rem] leading-tight font-medium text-balance">Try it for a little while</h2>
-      <p class="mx-auto mt-3 max-w-sm leading-relaxed text-paper/70">Free on the App Store, for iPhone. No account, nothing to sign up for.</p>
+      <p class="mx-auto mt-3 max-w-sm leading-relaxed text-page/70">Free on the App Store, for iPhone. No account, nothing to sign up for.</p>
       <a href={appStoreUrl} class="mt-8 inline-block rounded-[10px]">
         <img src="/app-store-badge.svg" alt="Download on the App Store" width="150" height="50" class="h-[50px] w-auto" loading="lazy" />
       </a>
-      <Loop count={10} class="absolute bottom-6 left-1/2 w-full min-w-[40rem] -translate-x-1/2 text-paper/85 [--loop-stroke:4]" />
+      <Loop count={10} class="absolute bottom-6 left-1/2 w-full min-w-[40rem] -translate-x-1/2 text-page/85 [--loop-stroke:4]" />
     </div>
   </section>
 </Layout>

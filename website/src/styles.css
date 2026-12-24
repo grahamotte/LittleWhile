@@ -3,8 +3,10 @@
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-serif: ui-serif, "New York", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-display: var(--font-serif);
   --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
-  --color-paper: #f5f0e8;
+  --container-site: 64rem;
+  --color-page: #f5f0e8;
   --color-paper-2: #ece6db;
   --color-card: #fbf9f5;
   --color-night: #1d2024;
@@ -12,6 +14,7 @@
   --color-ink-2: rgb(61 54 51 / 0.72);
   --color-ink-3: rgb(61 54 51 / 0.45);
   --color-line: rgb(61 54 51 / 0.12);
+  --color-wash: rgb(61 54 51 / 0.06);
   --color-crane: #c94138;
   --color-sun: #ffca2e;
 }
@@ -20,7 +23,7 @@
   color-scheme: light;
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background: var(--color-paper);
+  background: var(--color-page);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -44,6 +47,11 @@ a {
 
 a:hover {
   text-decoration-color: currentColor;
+}
+
+.brand {
+  font-size: 1.125rem;
+  font-weight: 500;
 }
 
 .phone {
@@ -89,7 +97,7 @@ a:hover {
 }
 
 .prose-policy h1 {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 2.25rem;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -97,7 +105,7 @@ a:hover {
 
 .prose-policy h2 {
   padding-top: 1.25rem;
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: 500;
 }
