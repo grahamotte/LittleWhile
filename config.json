@@ -12,7 +12,31 @@
   "site": {
     "title": "Little While",
     "description": "A Pomodoro focus and rest timer for iPhone.",
-    "themeColor": "oklch(0 0 0)"
+    "themeColor": "#f5f0e8",
+    "appLayout": true,
+    "image": "/og.jpg",
+    "appStoreId": "6811289278",
+    "footerNote": "Free, with no ads or accounts. Open source under the MIT license.",
+    "headerLinks": [
+      {
+        "label": "Support",
+        "url": "https://github.com/grahamotte/LittleWhile/blob/master/docs/support.md"
+      }
+    ],
+    "footerLinks": [
+      {
+        "label": "Source",
+        "url": "https://github.com/grahamotte/LittleWhile"
+      },
+      {
+        "label": "Support",
+        "url": "https://github.com/grahamotte/LittleWhile/blob/master/docs/support.md"
+      },
+      {
+        "label": "Privacy",
+        "url": "/privacy"
+      }
+    ]
   },
   "subdomains": [
     {

@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://littlewhile.app/sitemap.xml
